@@ -1,0 +1,150 @@
+<mxfile host="65bd71144e">
+    <diagram id="to-be-arch" name="InsureTech_to-be">
+        <mxGraphModel dx="3257" dy="1077" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" background="#ffffff" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="browser" value="&lt;font color=&quot;#000000&quot;&gt;Браузер пользователя&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;align=center;verticalAlign=middle" parent="1" vertex="1">
+                    <mxGeometry x="860" y="40" width="200" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="geo-lb" value="&lt;font color=&quot;#000000&quot;&gt;Geo / Global Load Balancer\nHTTPS + Health checks&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;align=center;verticalAlign=middle" parent="1" vertex="1">
+                    <mxGeometry x="810" y="120" width="300" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="cdn" value="&lt;font color=&quot;#000000&quot;&gt;CDN (статические ресурсы)&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;align=center;verticalAlign=middle" parent="1" vertex="1">
+                    <mxGeometry x="1170" y="30" width="260" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="dr" value="DR / Backup зона" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;rounded=1;fillColor=#f5f5f5;strokeColor=#b3b3b3;fontStyle=1;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="380" y="820" width="580" height="168" as="geometry"/>
+                </mxCell>
+                <mxCell id="dr-async" value="&lt;font color=&quot;#000000&quot;&gt;Async Replica (вне региона)&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#fff2cc;strokeColor=#d6b656" parent="dr" vertex="1">
+                    <mxGeometry y="28" width="580" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="dr-backup" value="&lt;font color=&quot;#000000&quot;&gt;Backup / Object Storage (WAL archive + base backups)&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1" parent="dr" vertex="1">
+                    <mxGeometry y="98" width="580" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" style="endArrow=block;rounded=0;strokeColor=#333333" parent="1" source="browser" target="geo-lb" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint as="target"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e2" value="HTTPS" style="endArrow=block;rounded=0;strokeColor=#333333" parent="1" source="geo-lb" target="r1-alb" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" value="HTTPS" style="endArrow=block;rounded=0;strokeColor=#333333" parent="1" source="geo-lb" target="r2-alb" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e9" value="WAL archive + backups (PITR)" style="endArrow=block;rounded=0;strokeColor=#333333;dashed=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="r1-pg-primary" target="dr" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e10" value="Статика" style="endArrow=block;rounded=0;strokeColor=#333333;dashed=1" parent="1" source="cdn" target="browser" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1-redis" value="&lt;font color=&quot;#000000&quot;&gt;Redis (кэш/сессии) HA&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#e2f0d9;strokeColor=#82b366" parent="1" vertex="1">
+                    <mxGeometry x="-50" y="509" width="190" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1-pg-sync" value="&lt;font color=&quot;#000000&quot;&gt;PostgreSQL Sync Replica (hot standby)&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#fff2cc;strokeColor=#d6b656" parent="1" vertex="1">
+                    <mxGeometry x="640" y="509" width="200" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="e7" value="Sync replication (RPO≈0)" style="endArrow=block;rounded=0;strokeColor=#333333" parent="1" source="r1-pg-primary" target="r1-pg-sync" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1-app" value="&lt;font color=&quot;#000000&quot;&gt;App (stateless pods)\nJWT/Redis sessions&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#ffffff;strokeColor=#6c8ebf" parent="1" vertex="1">
+                    <mxGeometry x="460" y="320" width="180" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1-monitor" value="&lt;font color=&quot;#000000&quot;&gt;Monitoring (Prometheus/Grafana)&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#ffffff;strokeColor=#6c8ebf" parent="1" vertex="1">
+                    <mxGeometry x="460" y="390" width="180" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1-vault" value="&lt;font color=&quot;#000000&quot;&gt;Vault / KMS (секреты)&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#ffffff;strokeColor=#6c8ebf" parent="1" vertex="1">
+                    <mxGeometry x="460" y="250" width="180" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1-pg-primary" value="&lt;font color=&quot;#000000&quot;&gt;PostgreSQL Primary (RW)&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="180" y="500" width="270" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1-k8s" value="&lt;font color=&quot;#000000&quot;&gt;Kubernetes кластер (Managed)\nHPA, PDB, topology spread&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="170" y="230" width="270" height="250" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" value="L7 routing + health checks" style="endArrow=block;rounded=0;strokeColor=#333333" parent="1" source="r1-alb" target="r1-k8s" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1-alb" value="&lt;font color=&quot;#000000&quot;&gt;Application Load Balancer / Ingress\nL7 + WAF + Rate limit&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="170" y="115" width="270" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" value="" style="edgeStyle=none;html=1;fontColor=#000000;" edge="1" parent="1" source="r2-alb" target="r2-k8s">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2-alb" value="&lt;font color=&quot;#000000&quot;&gt;Application Load Balancer / Ingress\nL7 + WAF + Rate limit&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="1340" y="115" width="260" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2-k8s" value="&lt;font color=&quot;#000000&quot;&gt;Kubernetes кластер (Managed)\nHPA, PDB, topology spread&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="1340" y="230" width="260" height="250" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2-app" value="&lt;font color=&quot;#000000&quot;&gt;App (stateless pods)&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#ffffff;strokeColor=#6c8ebf" parent="1" vertex="1">
+                    <mxGeometry x="1110" y="240" width="200" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2-monitor" value="&lt;font color=&quot;#000000&quot;&gt;Monitoring (Prometheus/Grafana)&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#ffffff;strokeColor=#6c8ebf" parent="1" vertex="1">
+                    <mxGeometry x="1110" y="325" width="200" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="&lt;font color=&quot;#000000&quot;&gt;Vault / KMS (секреты)&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#ffffff;strokeColor=#6c8ebf" vertex="1" parent="1">
+                    <mxGeometry x="1110" y="410" width="200" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" value="&lt;font color=&quot;#000000&quot;&gt;Redis (кэш/сессии) HA&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#e2f0d9;strokeColor=#82b366" vertex="1" parent="1">
+                    <mxGeometry x="1410" y="520" width="190" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" value="&lt;font color=&quot;#000000&quot;&gt;PostgreSQL Sync Replica (hot standby)&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="1">
+                    <mxGeometry x="1050" y="516" width="200" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="9" value="&lt;font color=&quot;#000000&quot;&gt;PostgreSQL Primary (RW)&lt;/font&gt;" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1" vertex="1" parent="1">
+                    <mxGeometry x="1640" y="516" width="180" height="64" as="geometry"/>
+                </mxCell>
+                <mxCell id="10" value="Sync replication (RPO≈0)" style="endArrow=block;rounded=0;strokeColor=#333333;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="7" target="8">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1160" y="720" as="sourcePoint"/>
+                        <mxPoint x="1350" y="720" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="11" value="WAL archive + backups (PITR)" style="endArrow=block;rounded=0;strokeColor=#333333;dashed=1;entryX=0.75;entryY=0;entryDx=0;entryDy=0;exitX=0.25;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="9" target="dr">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="375.7142857142858" y="590" as="sourcePoint"/>
+                        <mxPoint x="680" y="830.0000000000002" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="15" style="edgeStyle=none;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;fontColor=#000000;" edge="1" parent="1" source="12">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1659.666666666667" y="120" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="12" value="Зона доступности 1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;" vertex="1" parent="1">
+                    <mxGeometry x="1640" y="120" width="140" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" style="edgeStyle=none;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;fontColor=#000000;" edge="1" parent="1" source="13">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-10" y="150" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="13" value="Зона доступности 2" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;" vertex="1" parent="1">
+                    <mxGeometry x="-60" y="120" width="150" height="30" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="legend" name="Legend">
+        <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" background="#ffffff" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="lg1" value="Прямоугольники с зелёной заливкой — балансировщики" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#d5e8d4;strokeColor=#82b366" vertex="1" parent="1">
+                    <mxGeometry x="80" y="80" width="360" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg2" value="Синяя заливка — компоненты приложения/кластера" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf" vertex="1" parent="1">
+                    <mxGeometry x="80" y="150" width="360" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg3" value="Оранжевая заливка — БД, жёлтая — реплики" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00" vertex="1" parent="1">
+                    <mxGeometry x="80" y="220" width="360" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg4" value="Пунктир — репликация/бэкапы/статический контент" style="whiteSpace=wrap;html=1;rounded=1;fillColor=#ffffff;strokeColor=#333333;dashed=1" vertex="1" parent="1">
+                    <mxGeometry x="80" y="290" width="360" height="50" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
